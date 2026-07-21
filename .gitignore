@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment variables (มี secrets — ห้าม commit)
+.env
+.env.local
+
+# ฐานข้อมูล (มีข้อมูลจริง + LINE credentials)
+data/database.json
+
+# ไฟล์อัปโหลด
+public/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# ngrok binary
+ngrok
+ngrok.exe

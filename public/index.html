@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบจัดการเอกสาร & ปฏิทินติดตามงาน</title>
+  <!-- Google Fonts: Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- แถบเมนูด้านข้าง (Sidebar) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <i class="fa-solid fa-folder-open brand-icon"></i>
+      <span class="brand-text">DocFlow RID</span>
+    </div>
+    
+    <nav class="nav-menu">
+      <a href="#dashboard" class="nav-item active" data-view="dashboard">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>ภาพรวมระบบ (Dashboard)</span>
+      </a>
+      <a href="#add-doc" class="nav-item" data-view="add-doc">
+        <i class="fa-solid fa-file-circle-plus"></i>
+        <span>รับหนังสือเข้า</span>
+      </a>
+      <a href="#calendar" class="nav-item" data-view="calendar">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>ปฏิทินงาน</span>
+      </a>
+      <a href="#meetings" class="nav-item" data-view="meetings">
+        <i class="fa-solid fa-people-group"></i>
+        <span>นัดหมาย/ประชุม</span>
+      </a>
+
+      <a href="#settings" class="nav-item" data-view="settings">
+        <i class="fa-solid fa-gears"></i>
+        <span>ตั้งค่าระบบ</span>
+      </a>
+    </nav>
+
+    <div class="user-profile">
+      <i class="fa-solid fa-user-tie profile-avatar"></i>
+      <div class="profile-info">
+        <span class="user-name">ฝ่ายสูบน้ำฯ 1 ราษีไศล</span>
+        <span class="user-role">กรมชลประทาน</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- หน้าจอแสดงผลหลัก (Main Content) -->
+  <main class="main-content">
+    
+    <!-- HEADER -->
+    <header class="main-header">
+      <h1 id="view-title">ภาพรวมระบบ (Dashboard)</h1>
+      <div class="system-time" id="system-time">
+        <i class="fa-regular fa-clock"></i>
+        <span>อาทิตย์ 21 มิถุนายน 2569 | 20:30 น.</span>
+      </div>
+    </header>
+
+    <!-- SECTION 1: DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <!-- บล็อกแสดงจำนวน (Metric Cards) -->
+      <div class="metrics-grid">
+        <div class="metric-card bg-all">
+          <div class="metric-info">
+            <h3>เอกสารทั้งหมด</h3>
+            <p class="metric-value" id="count-all">0</p>
+          </div>
+          <i class="fa-solid fa-paste metric-icon"></i>
+        </div>
+        <div class="metric-card bg-pending">
+          <div class="metric-info">
+            <h3>รอดำเนินการ</h3>
+            <p class="metric-value" id="count-pending">0</p>
+          </div>
+          <i class="fa-solid fa-hourglass-start metric-icon"></i>
+        </div>
+        <div class="metric-card bg-progress">
+          <div class="metric-info">
+            <h3>กำลังทำ</h3>
+            <p class="metric-value" id="count-progress">0</p>
+          </div>
+          <i class="fa-solid fa-spinner fa-spin-pulse metric-icon"></i>
+        </div>
+        <div class="metric-card bg-completed">
+          <div class="metric-info">
+            <h3>เสร็จสิ้นแล้ว</h3>
+            <p class="metric-value" id="count-completed">0</p>
+          </div>
+          <i class="fa-solid fa-circle-check metric-icon"></i>
+        </div>
+        <div class="metric-card bg-meeting">
+          <div class="metric-info">
+            <h3>นัดหมาย/ประชุม</h3>
+            <p class="metric-value" id="count-meetings">0</p>
+          </div>
+          <i class="fa-solid fa-people-group metric-icon"></i>
+        </div>
+      </div>
+
+      <!-- แผงมอนิเตอร์ระดับความเร่งด่วนและงานคงค้างสำหรับหัวหน้า (Supervisor Monitor) -->
+      <div class="dashboard-panels">
+        <!-- รายการเร่งด่วน/คงค้าง -->
+        <div class="card panel-left">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-bell text-danger"></i> งานด่วน & ค้างส่งที่ต้องติดตาม</h2>
+            <span class="badge badge-danger" id="count-urgent-alert">0 งาน</span>
+          </div>
+          <div class="urgent-list" id="urgent-list">
+            <!-- งานด่วนจะถูกโหลดเข้าที่นี่ -->
+            <div class="empty-state">ไม่มีงานค้างส่งหรือด่วนพิเศษในขณะนี้</div>
+          </div>
+        </div>
+
+        <!-- ความคืบหน้าสรุปภาพรวม -->
+        <div class="card panel-right">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-chart-pie text-primary"></i> สัดส่วนผลการดำเนินงาน</h2>
+          </div>
+          <div class="progress-container">
+            <div class="completion-rate">
+              <span class="percentage" id="completion-percentage">0%</span>
+              <span class="label">อัตรางานที่เสร็จสิ้น</span>
+            </div>
+            <div class="progress-bar-wrapper">
+              <div class="progress-bar-fill" id="completion-progress-bar" style="width: 0%;"></div>
+            </div>
+            <div class="progress-legend">
+              <div><span class="dot dot-pending"></span> รอดำเนินการ (<span id="pct-pending">0</span>%)</div>
+              <div><span class="dot dot-progress"></span> กำลังทำ (<span id="pct-progress">0</span>%)</div>
+              <div><span class="dot dot-completed"></span> เสร็จสิ้น (<span id="pct-completed">0</span>%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- แผงสรุปนัดหมาย/ประชุมที่ใกล้จะถึง (Upcoming Meetings) -->
+      <div class="card">
+        <div class="card-header flex-header">
+          <h2><i class="fa-solid fa-people-group text-warning"></i> นัดหมาย/ประชุมที่กำลังจะถึง</h2>
+          <span class="badge badge-warning" id="count-upcoming-meetings">0 นัด</span>
+        </div>
+        <div class="upcoming-meetings-list" id="upcoming-meetings-list">
+          <!-- รายการนัดหมายจะถูกโหลดที่นี่ -->
+          <div class="empty-state">ไม่มีนัดหมายที่กำลังจะถึง</div>
+        </div>
+      </div>
+
+      <!-- ตารางตรวจสอบเอกสารและสถานะงานทั้งหมด -->
+      <div class="card table-card">
+        <div class="card-header flex-header">
+          <h2><i class="fa-solid fa-table-list text-secondary"></i> ทะเบียนควบคุมเอกสารทั้งหมด</h2>
+          <div class="table-actions">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="table-search" placeholder="ค้นหาตามเลขที่, เรื่อง, หรือผู้ส่ง...">
+            </div>
+            <select id="table-filter-status" class="filter-select">
+              <option value="all">ทุกสถานะ</option>
+              <option value="pending">รอดำเนินการ</option>
+              <option value="in-progress">กำลังทำ</option>
+              <option value="completed">เสร็จสิ้นแล้ว</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>เลขที่หนังสือ</th>
+                <th>เรื่อง</th>
+                <th>จากหน่วยงาน</th>
+                <th>วันที่รับ</th>
+                <th>กำหนดส่ง</th>
+                <th>ระดับความเร่งด่วน</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="document-table-body">
+              <!-- ข้อมูลจะแสดงผ่าน JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ADD DOCUMENT -->
+    <section id="view-add-doc" class="view-section">
+      <div class="form-grid">
+        <!-- ฟอร์มกรอกข้อมูล -->
+        <div class="card">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-file-signature text-primary"></i> กรอกข้อมูลหนังสือเข้า</h2>
+          </div>
+          <form id="add-document-form" class="app-form">
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="docNo">เลขที่หนังสือ <span class="required">*</span></label>
+                <input type="text" id="docNo" name="docNo" required placeholder="เช่น สธ 0207/1234">
+              </div>
+              <div class="form-group col-6">
+                <label for="urgency">ระดับความเร่งด่วน <span class="required">*</span></label>
+                <select id="urgency" name="urgency" required>
+                  <option value="ปกติ">ปกติ</option>
+                  <option value="ด่วน">ด่วน</option>
+                  <option value="ด่วนที่สุด">ด่วนที่สุด</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="title">เรื่อง/หัวข้อหนังสือเข้า <span class="required">*</span></label>
+              <input type="text" id="title" name="title" required placeholder="เช่น ขอเชิญประชุมคณะกรรมการบริหารกองทุนฯ">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="dateReceived">วันที่รับหนังสือ <span class="required">*</span></label>
+                <input type="date" id="dateReceived" name="dateReceived" required>
+              </div>
+              <div class="form-group col-6">
+                <label for="dateDue">กำหนดส่ง/กำหนดแล้วเสร็จ <span class="required">*</span></label>
+                <input type="date" id="dateDue" name="dateDue" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sender">จากหน่วยงาน/ผู้ส่ง <span class="required">*</span></label>
+              <input type="text" id="sender" name="sender" required placeholder="เช่น สำนักงานปลัดกระทรวงสาธารณสุข">
+            </div>
+
+            <div class="form-group">
+              <label for="details">รายละเอียดของงาน / คำสั่งการปฏิบัติงาน</label>
+              <textarea id="details" name="details" rows="4" placeholder="ระบุขอบเขตงาน หน้าที่ความรับผิดชอบ หรือการสั่งการเพิ่มเติม..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-save-doc">
+              <i class="fa-solid fa-floppy-disk"></i> บันทึกรับเอกสารและแจ้งเตือนเข้า Line
+            </button>
+          </form>
+        </div>
+
+        <!-- หน้าจอกล้องสำหรับถ่ายรูปเอกสาร -->
+        <div class="card">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-camera text-secondary"></i> ถ่ายรูป/อัปโหลดภาพเอกสารเข้า</h2>
+          </div>
+          <div class="camera-container">
+            <!-- กล้องสตรีมภาพสด -->
+            <div class="video-preview-wrapper" id="video-preview-wrapper">
+              <video id="video-stream" autoplay playsinline muted></video>
+              <div class="camera-overlay">
+                <i class="fa-solid fa-expand"></i>
+              </div>
+            </div>
+            
+            <!-- ภาพนิ่งที่ถ่ายได้ (ซ่อนเริ่มต้น) -->
+            <div class="photo-preview-wrapper hidden" id="photo-preview-wrapper">
+              <canvas id="photo-canvas" class="hidden"></canvas>
+              <img id="photo-img-preview" alt="ภาพตัวอย่างที่ถ่าย">
+            </div>
+
+            <!-- พรีวิวไฟล์ PDF (ซ่อนเริ่มต้น) -->
+            <div class="photo-preview-wrapper pdf-preview-wrapper hidden" id="pdf-preview-wrapper">
+              <div class="pdf-preview-inner">
+                <i class="fa-solid fa-file-pdf pdf-icon-big"></i>
+                <div class="pdf-preview-info">
+                  <span class="pdf-preview-name" id="pdf-preview-name">เอกสาร PDF</span>
+                  <a id="pdf-preview-link" href="#" target="_blank" class="btn btn-link">
+                    <i class="fa-solid fa-up-right-from-square"></i> เปิดดู PDF
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="camera-controls">
+              <button type="button" class="btn btn-secondary" id="btn-start-camera">
+                <i class="fa-solid fa-video"></i> เปิดกล้อง
+              </button>
+              <button type="button" class="btn btn-danger hidden" id="btn-capture">
+                <i class="fa-solid fa-circle-dot"></i> กดถ่ายรูป
+              </button>
+              <button type="button" class="btn btn-warning hidden" id="btn-retake">
+                <i class="fa-solid fa-rotate-left"></i> ถ่ายใหม่
+              </button>
+            </div>
+
+            <div class="divider"><span>หรืออัปโหลดไฟล์ภาพจากเครื่อง</span></div>
+
+            <div class="file-upload-wrapper">
+              <input type="file" id="file-upload-input" accept="image/*,.pdf,application/pdf" class="file-input">
+              <div class="file-upload-design" id="file-upload-design">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>คลิกเพื่อเลือกไฟล์ หรือ ลากไฟล์มาวางที่นี่</p>
+                <span class="upload-hint">รองรับไฟล์รูปภาพ (JPG, PNG) และ PDF (สูงสุด 50 MB)</span>
+                <span id="selected-file-name" class="selected-file-name">ยังไม่ได้เลือกไฟล์</span>
+                <span id="ai-loading" class="ai-loading" style="display: none; color: #f39c12; margin-top: 10px; font-weight: bold;">
+                  <i class="fa-solid fa-wand-magic-sparkles fa-beat"></i> กำลังใช้ AI สกัดข้อมูลจากเอกสาร...
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CALENDAR -->
+    <section id="view-calendar" class="view-section">
+      <div class="calendar-layout">
+        <!-- แผงข้างสำหรับปฏิทิน (ตัวกรอง และงานที่จะครบกำหนดเร็วๆนี้) -->
+        <div class="calendar-sidebar">
+          <div class="card">
+            <div class="card-header">
+              <h2>ตัวกรองงานบนปฏิทิน</h2>
+            </div>
+            <div class="calendar-filters">
+              <label class="filter-checkbox-label">
+                <input type="checkbox" id="cal-filter-pending" checked>
+                <span class="indicator-box ind-pending"></span> รอดำเนินการ
+              </label>
+              <label class="filter-checkbox-label">
+                <input type="checkbox" id="cal-filter-progress" checked>
+                <span class="indicator-box ind-progress"></span> กำลังทำ
+              </label>
+              <label class="filter-checkbox-label">
+                <input type="checkbox" id="cal-filter-completed" checked>
+                <span class="indicator-box ind-completed"></span> เสร็จสิ้นแล้ว
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>กำหนดส่งในเดือนนี้</h2>
+            </div>
+            <div class="upcoming-deadline-list" id="calendar-upcoming-list">
+              <!-- รายการงานที่ใกล้เดดไลน์จะอยู่ตรงนี้ -->
+              <div class="empty-state">ไม่มีกำหนดส่งงานในเดือนนี้</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- หน้าปฏิทินหลัก -->
+        <div class="card calendar-card">
+          <div class="calendar-header">
+            <div class="calendar-nav">
+              <button class="btn btn-icon" id="btn-prev-month"><i class="fa-solid fa-chevron-left"></i></button>
+              <h2 id="calendar-month-year">มิถุนายน 2569</h2>
+              <button class="btn btn-icon" id="btn-next-month"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-today">วันนี้</button>
+          </div>
+          
+          <div class="calendar-grid-header">
+            <div>อา.</div>
+            <div>จ.</div>
+            <div>อ.</div>
+            <div>พ.</div>
+            <div>พฤ.</div>
+            <div>ศ.</div>
+            <div>ส.</div>
+          </div>
+          
+          <div class="calendar-grid-days" id="calendar-days">
+            <!-- วันที่ต่าง ๆ ในปฏิทินจะแสดงผ่าน JavaScript -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3.5: MEETINGS (นัดหมาย/ประชุม) -->
+    <section id="view-meetings" class="view-section">
+      <div class="meetings-layout">
+        <!-- ฟอร์มสร้างนัดหมาย/ประชุม -->
+        <div class="card">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-calendar-plus text-primary"></i> ตั้งนัดหมาย/ประชุม</h2>
+          </div>
+          <form id="add-meeting-form" class="app-form">
+            <div class="form-group">
+              <label for="meeting-title">เรื่องนัดหมาย/ประชุม <span class="required">*</span></label>
+              <input type="text" id="meeting-title" name="title" required placeholder="เช่น ประชุมติดตามงานประจำสัปดาห์">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="meeting-start">วัน-เวลาเริ่ม <span class="required">*</span></label>
+                <input type="datetime-local" id="meeting-start" name="startDateTime" required>
+              </div>
+              <div class="form-group col-6">
+                <label for="meeting-end">วัน-เวลาสิ้นสุด</label>
+                <input type="datetime-local" id="meeting-end" name="endDateTime">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="meeting-location">สถานที่</label>
+              <input type="text" id="meeting-location" name="location" placeholder="เช่น ห้องประชุม ชั้น 2 / Zoom / ออนไลน์">
+            </div>
+
+            <div class="form-group">
+              <label for="meeting-attendees">ผู้เข้าร่วมประชุม</label>
+              <input type="text" id="meeting-attendees" name="attendees" placeholder="เช่น หัวหน้าฝ่าย, วิศวกร, เจ้าหน้าที่">
+            </div>
+
+            <div class="form-group">
+              <label for="meeting-agenda">วาระการประชุม</label>
+              <textarea id="meeting-agenda" name="agenda" rows="3" placeholder="ระบุวาระสำคัญหรือหัวข้อที่จะหารือ..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="meeting-notes">หมายเหตุ</label>
+              <textarea id="meeting-notes" name="notes" rows="2" placeholder="ข้อมูลเพิ่มเติม..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-save-meeting">
+              <i class="fa-solid fa-paper-plane"></i> บันทึกและแจ้งเตือนเข้า LINE
+            </button>
+          </form>
+        </div>
+
+        <!-- รายการนัดหมายที่กำลังจะถึง -->
+        <div class="card">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-clock text-warning"></i> นัดหมายที่กำลังจะถึง</h2>
+            <span class="badge badge-primary" id="meetings-count-badge">0 นัด</span>
+          </div>
+          <div class="meeting-list" id="meeting-list">
+            <div class="empty-state">ยังไม่มีนัดหมายในระบบ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- SECTION 5: SETTINGS -->
+    <section id="view-settings" class="view-section">
+      <div class="card max-w-600">
+        <div class="card-header">
+          <h2><i class="fa-brands fa-line text-success"></i> ตั้งค่าการแจ้งเตือนผ่าน LINE</h2>
+        </div>
+        <div class="settings-form">
+          <div class="alert alert-info">
+            <h4><i class="fa-solid fa-circle-info"></i> LINE Messaging API คืออะไร?</h4>
+            <p>เป็นระบบแจ้งเตือนอัตโนมัติผ่าน <strong>LINE Bot</strong> ของทางการ สามารถส่งข้อความเข้าบัญชีส่วนตัวหรือกลุ่มงานได้ทันทีเมื่อมีหนังสือเข้าหรืออัปเดตสถานะงาน</p>
+            <p style="margin-top: 10px;"><strong>วิธีเปิดใช้งาน:</strong></p>
+            <ol style="margin-left: 20px; margin-top: 5px;">
+              <li>ไปที่ <a href="https://developers.line.biz/" target="_blank">LINE Developers Console</a> แล้วล็อกอินด้วยบัญชี LINE</li>
+              <li>สร้าง Provider และ Channel ประเภท <strong>Messaging API</strong></li>
+              <li>ในแท็บ <strong>Messaging API</strong> ให้คัดลอก <strong>Channel Access Token (Long-lived)</strong></li>
+              <li>เพิ่มเพื่อน LINE Bot เข้ากลุ่มหรือแชทส่วนตัว แล้วส่งข้อความใดก็ได้หนึ่งครั้ง</li>
+              <li>ดู <strong>User ID</strong> ของคุณได้จากโปรไฟล์ใน LINE Developers หรือใช้ Webhook เพื่อดู Group ID</li>
+            </ol>
+          </div>
+
+          <div class="form-group">
+            <label for="settings-line-token">Channel Access Token (Long-lived)</label>
+            <div class="input-with-button">
+              <input type="password" id="settings-line-token" placeholder="วาง Channel Access Token ที่นี่..." class="form-control">
+              <button class="btn btn-secondary" id="btn-toggle-token-visibility">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="settings-line-userid">User ID หรือ Group ID ปลายทาง</label>
+            <input type="text" id="settings-line-userid" placeholder="เช่น Uxxxxxxxxxxxxxxxx หรือ Cxxxxxxxxxxxxxxxx" class="form-control">
+            <span class="help-block">User ID ขึ้นต้นด้วย U &nbsp;|&nbsp; Group ID ขึ้นต้นด้วย C</span>
+          </div>
+
+          <div style="margin-top: 4px;">
+            <span class="help-block" id="token-status-label">สถานะ: ยังไม่ได้ตั้งค่า</span>
+          </div>
+
+          <!-- ตั้งค่าเวลาแจ้งเตือนนัดประชุมล่วงหน้า -->
+          <div style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+            <h3 style="margin-bottom: 12px;"><i class="fa-solid fa-bell" style="color: var(--color-warning);"></i> ตั้งค่าแจ้งเตือนนัดประชุมล่วงหน้า</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+              ระบบจะตรวจสอบนัดประชุมอัตโนมัติทุก 1 นาที และส่งแจ้งเตือนผ่าน LINE ก่อนถึงเวลานัดตามที่ตั้งไว้
+            </p>
+            <div class="form-group">
+              <label for="settings-reminder-minutes">แจ้งเตือนก่อนถึงเวลานัด (นาที)</label>
+              <div class="input-with-button">
+                <input type="number" id="settings-reminder-minutes" min="1" max="1440" value="30" class="form-control" placeholder="30">
+                <span style="display: flex; align-items: center; padding: 0 12px; font-size: 13px; color: var(--text-muted); white-space: nowrap;">นาที</span>
+              </div>
+              <span class="help-block">ตัวอย่าง: 15 = แจ้งก่อน 15 นาที | 30 = แจ้งก่อนครึ่งชั่วโมง | 60 = แจ้งก่อน 1 ชั่วโมง</span>
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button type="button" class="btn btn-success" id="btn-save-settings">
+              <i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่า
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-test-line" disabled>
+              <i class="fa-brands fa-line"></i> ทดสอบส่งข้อความเข้า LINE
+            </button>
+            <button type="button" class="btn btn-warning" id="btn-test-reminder" disabled>
+              <i class="fa-solid fa-bell"></i> ทดสอบแจ้งเตือนนัด
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: รายละเอียดเอกสาร & ปรับเปลี่ยนสถานะงาน -->
+  <div class="modal-backdrop" id="doc-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-title">รายละเอียดเอกสารเข้า</h2>
+        <button class="btn-close-modal" id="btn-close-modal">&times;</button>
+      </div>
+      
+      <div class="modal-content">
+        <!-- ซ้าย: รายละเอียดข้อความ + ไทม์ไลน์สถานะ -->
+        <div class="modal-info-col">
+          <div class="info-group-grid">
+            <div>
+              <span class="info-label">เลขที่หนังสือ</span>
+              <span class="info-val font-semibold" id="modal-docNo">-</span>
+            </div>
+            <div>
+              <span class="info-label">ระดับความเร่งด่วน</span>
+              <span class="info-val" id="modal-urgency">-</span>
+            </div>
+            <div>
+              <span class="info-label">วันที่รับหนังสือ</span>
+              <span class="info-val" id="modal-dateReceived">-</span>
+            </div>
+            <div>
+              <span class="info-label">กำหนดส่งงาน</span>
+              <span class="info-val font-semibold text-warning" id="modal-dateDue">-</span>
+            </div>
+            <div style="grid-column: span 2;">
+              <span class="info-label">จากหน่วยงาน</span>
+              <span class="info-val" id="modal-sender">-</span>
+            </div>
+            <div style="grid-column: span 2;">
+              <span class="info-label">รายละเอียด / คำสั่งการ</span>
+              <div class="info-val-textbox" id="modal-details">-</div>
+            </div>
+          </div>
+
+          <!-- แบบฟอร์มแก้ไขสถานะการดำเนินงาน -->
+          <div class="update-status-block">
+            <h3><i class="fa-solid fa-pen-to-square"></i> อัปเดตการปฏิบัติงาน/ติดตามงาน</h3>
+            <div class="form-row" style="margin-top: 10px;">
+              <div class="form-group col-6">
+                <label for="modal-status-select">สถานะงานปัจจุบัน</label>
+                <select id="modal-status-select">
+                  <option value="pending">รอดำเนินการ (Pending)</option>
+                  <option value="in-progress">กำลังดำเนินการ (In Progress)</option>
+                  <option value="completed">เสร็จสิ้นงาน (Completed)</option>
+                </select>
+              </div>
+              <div class="form-group col-6">
+                <label for="modal-notes-input">บันทึกความคืบหน้า/หมายเหตุเพิ่มเติม</label>
+                <input type="text" id="modal-notes-input" placeholder="เช่น ส่งกองคลังแล้ว, ดำเนินการเสร็จสิ้น...">
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+              <button type="button" class="btn btn-primary" id="btn-save-modal-status" style="flex: 1;">
+                <i class="fa-solid fa-circle-check"></i> บันทึกอัปเดตสถานะ/โน้ต
+              </button>
+              <button type="button" class="btn btn-danger" id="btn-delete-doc" style="flex: 1;">
+                <i class="fa-solid fa-trash-can"></i> ลบข้อมูลนี้
+              </button>
+            </div>
+          </div>
+
+          <!-- ไทม์ไลน์บันทึกประวัติการทำงาน (Work History Timeline) -->
+          <div class="history-timeline-section">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> ประวัติการดำเนินการย้อนหลัง</h3>
+            <div class="timeline-wrapper" id="modal-history-timeline">
+              <!-- ข้อมูลไทม์ไลน์จะแสดงผ่าน JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ขวา: รูปถ่าย/ไฟล์ประกอบเอกสารเข้า -->
+        <div class="modal-photo-col">
+          <span class="info-label" id="modal-attachment-label">ภาพถ่ายประกอบเอกสารเข้า</span>
+          <div class="modal-image-wrapper">
+            <img id="modal-doc-image" src="" alt="ภาพเอกสารเข้า (ไม่มีรูปภาพแนบ)">
+            <!-- สำหรับแสดงไฟล์ PDF -->
+            <iframe id="modal-doc-pdf" class="hidden" src="" title="ไฟล์ PDF แนบ"></iframe>
+            <div class="image-placeholder" id="modal-image-placeholder">
+              <i class="fa-regular fa-image"></i>
+              <p>ไม่มีการแนบไฟล์ภาพหรือถ่ายรูปไว้</p>
+            </div>
+          </div>
+          <a id="modal-download-link" class="btn btn-secondary btn-block hidden" href="#" target="_blank" download style="margin-top: 10px;">
+            <i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์แนบ
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Scripts -->
+  <script src="/js/camera.js"></script>
+  <script src="/js/calendar.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
